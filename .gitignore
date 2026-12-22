@@ -11,3 +11,5 @@ __pycache__/
 id_rsa*
 .idea/
 .vscode/
+venv/
+.venv/
