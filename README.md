@@ -1,38 +1,54 @@
-# Wiki.js MCP Server
+# Wiki.js MCP server
 
-A Model Context Protocol (MCP) server for integrating Wiki.js documentation with local LLMs (e.g., Ollama).  
-Provides tools for searching, retrieving, creating, updating, and deleting Wiki.js pages via a standardized MCP interface.
+Lets an MCP client, such as Claude Desktop or Cursor, work with the pages of a Wiki.js 2 wiki.
 
-## Features
+| Tool | What it does |
+|---|---|
+| `search_pages` | Finds pages by text |
+| `get_page` | Reads one page by its path |
+| `create_page` | Creates a published Markdown page |
+| `update_page` | Replaces a page's content, and keeps its title, tags and publishing settings |
+| `delete_page` | Deletes a page |
 
-- Secure, authenticated access to your Wiki.js instance
-- Exposes MCP tools for documentation management
-- Designed for integration with Ollama, Cursor, Claude Desktop, and more
-- Easy local deployment (Python or Docker)
+Whoever uses the server gets the access its API key has. To rule out edits, create the key in Wiki.js with read permissions only.
 
-## Quickstart
+## Set up
 
-1. Copy `.env.example` to `.env` and fill in your Wiki.js and Ollama details.
-2. Install dependencies:
-pip install -r requirements.txt
+You need Python 3.11 or later, and an API key from **Administration > API Access** in Wiki.js.
 
-text
-3. Run the server:
-python -m mcp_server.server
+```bash
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+cp .env.example .env   # then fill in WIKIJS_URL and WIKIJS_API_KEY
+```
 
-text
-4. (Optional) Build and run with Docker:
-docker-compose up --build
+Then add it to your client's MCP settings, with your own path:
 
-text
-## Configuration
+```json
+{
+  "mcpServers": {
+    "wikijs": {
+      "command": "/path/to/wikijs-mcp-server/venv/bin/python",
+      "args": ["-m", "mcp_server.server"],
+      "env": { "PYTHONPATH": "/path/to/wikijs-mcp-server" }
+    }
+  }
+}
+```
 
-See `.env.example` for required environment variables.
+The client starts the server itself and talks to it over stdin and stdout. There is no port to open.
 
-## Project Structure
+To use Docker instead, see the command in `docker/docker-compose.yml`. Inside the container, `localhost` is the container, so set `WIKIJS_URL` to an address it can reach.
 
-See the repo for code organization.
+## Test
+
+```bash
+venv/bin/pip install -r requirements-dev.txt
+venv/bin/python -m pytest
+```
+
+The tests run every tool against a small stand-in for Wiki.js, so they need no wiki.
 
 ## License
 
-MIT License.
+MIT

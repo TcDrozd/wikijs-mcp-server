@@ -1,10 +1,8 @@
-version: '3.8'
-
+# The server talks over stdin and stdout, so start it with "run", not "up":
+#   docker compose -f docker/docker-compose.yml run --rm -T wikijs-mcp-server
 services:
   wikijs-mcp-server:
     build: ..
     env_file:
       - ../.env
-    ports:
-      - "8080:8080"
-    restart: unless-stopped
+    stdin_open: true
